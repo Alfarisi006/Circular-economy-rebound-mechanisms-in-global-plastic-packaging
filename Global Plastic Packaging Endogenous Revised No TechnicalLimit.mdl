@@ -1,0 +1,1091 @@
+{UTF-8}
+Demand logistic rate=Baseline Demand Growth Rate/(1-Base Packaging Demand/Maximum packaging demand\
+		)
+	~	Mt/Year
+	~		|
+
+Maximum packaging demand=400
+	~	
+	~	Reference Packaging Demand in 2050 (about 336 Mt) is consistent with BAU \
+		projections in Liu, Geyer and Hu (2024) and OECD (2022). Sensitivity-test \
+		300-500.
+	|
+
+Capacity Addition=Baseline Capacity Replacement+Output Capacity Expansion Rate
+	~	Mt/Year/Year
+	~	Total capacity inflow. Baseline replacement exactly replaces retired \
+		capacity, while Output Capacity Expansion Rate is the endogenous net \
+		expansion required to close the gap between desired and installed capacity.
+	|
+
+Capacity retirement=Production Capacity/Capacity Lifetime
+	~	Mt/Year/Year
+	~	Retirement of installed packaging production capacity.
+	|
+
+********************************************************
+	.GLOBAL PLASTIC PACKAGING CIRCULAR ECONOMY REBOUND - MODULAR SD-MFA V5
+********************************************************~
+		A modular, modifiable System Dynamics / Material Flow Analysis model for \
+		global plastic packaging organized into six Vensim views. The physical \
+		backbone is calibrated around Geyer, Jambeck and Law (2017), while the \
+		circular-economy rebound logic follows Zink and Geyer (2017) and Geyer and \
+		Zink (2026). Four rebound mechanisms are represented: Price, Output, Time, \
+		and Imperfect Substitution. Alpha is explicit as a global-boundary scrap- \
+		market assumption. The Time mechanism is driven directly by \
+		production-time efficiency rather than by circularity. Parameters \
+		explicitly marked ASSUMPTION are scenario placeholders and should be \
+		calibrated or sensitivity-tested.
+	|
+
+********************************************************
+	.STOCKS
+********************************************************~
+		Core accumulations in the stock-flow structure.
+	|
+
+Secondary Plastic Stock= INTEG (Recycling-Secondary plastic use,
+		0)
+	~	Mt
+	~	Successful recycling creates usable secondary plastic. It can wait in this stock \
+		until manufacturers use it again 
+		
+		Recycled plastic available for use in packaging. This stock allows a delay \
+		between recovery and secondary-material use.
+	|
+
+Packaging in Use= INTEG (Primary plastic use+Secondary plastic use-Waste generation,
+		Initial Packaging in Use)
+	~	Mt
+	~	Plastic packaging does not become waste the instant it is produced. For a short \
+		period it is 'in use'. This stock stores that material before it becomes \
+		waste. 
+		
+		Global plastic packaging currently in use. Geyer et al. (2017) report \
+		packaging mean lifetime = 0.5 year. Initial value is derived from 2015 \
+		waste generation (141 Mt) times 0.5 year.
+	|
+
+Production Capacity= INTEG (Capacity Addition-Capacity retirement,
+		Initial Production Capacity)
+	~	Mt/Year
+	~	Installed global plastic-packaging production capacity. This stock \
+		represents the Output rebound channel through producer expansion.
+	|
+
+Waste Stock= INTEG (Waste generation-Recycling-Recycling Loss-Incineration-Discard,
+		Initial Waste Stock)
+	~	Mt
+	~	Waste that leaves use is not instantly recycled or burned. It first enters a waste \
+		pool and waits for processing. 
+		End-of-life packaging awaiting treatment. Treatment is split into \
+		recycling, recycling loss, incineration, and discard.
+	|
+
+********************************************************
+	.PHYSICAL MATERIAL FLOWS
+********************************************************~
+		Mass-balanced physical flows. Primary and secondary inputs physically sum \
+		to actual packaging production.
+	|
+
+Primary plastic use=
+	MAX(0,Actual Packaging Production-Secondary plastic use)
+	~	Mt/Year
+	~	Physical primary/virgin plastic entering packaging production. This is a \
+		physical mass flow, not the counterfactual displacement metric.
+	|
+
+Discard=Waste Processing*Discard Fraction
+	~	Mt/Year
+	~	Packaging waste landfilled or otherwise discarded. Defined residually so \
+		treatment fractions sum to one.
+	|
+
+Incineration=Waste Processing*Incineration Fraction
+	~	Mt/Year
+	~	Packaging waste routed to incineration. Fraction follows the approximate \
+		global trend shown by Geyer et al. (2017) Figure S7.
+	|
+
+Recycling=Waste Processing*Recycling Fraction*Recycling Yield
+	~	Mt/Year
+	~	Recovered secondary plastic entering Secondary Plastic Stock. Recycling \
+		Fraction follows the approximate global trend in Geyer et al. (2017) \
+		Figure S7; Recycling Yield is an ASSUMPTION.
+	|
+
+Recycling Loss=Waste Processing*Recycling Fraction*(1-Recycling Yield)
+	~	Mt/Year
+	~	Material selected for recycling but lost during sorting/reprocessing. It \
+		leaves the modeled circular loop.
+	|
+
+Secondary plastic use=MIN(Secondary Plastic Stock/Secondary Use Adjustment Time,Reference Packaging Demand\
+		*Technical Limit)
+	~	Mt/Year
+	~	Physical recycled plastic entering packaging production. The flow is \
+		constrained by the available secondary stock and by the Technical Limit on \
+		the share of reference demand that secondary plastic can supply.
+	|
+
+Waste generation=Packaging in Use/Packaging Lifetime
+	~	Mt/Year
+	~	Packaging reaching end of life. Geyer et al. (2017) report a mean \
+		packaging lifetime of 0.5 year.
+	|
+
+Waste Processing=
+Waste Stock/Waste Processing Time
+	~	Mt/Year
+	~	Total end-of-life packaging processed per year before routing to \
+		recycling, incineration, or discard.
+	|
+
+********************************************************
+	.GEYER PHYSICAL BASELINE
+********************************************************~
+		Observed or source-derived physical reference parameters.
+	|
+
+Reference Packaging Demand=Maximum packaging demand/(1+(Maximum packaging demand/Base Packaging Demand\
+		-1)*EXP(-Demand logistic rate*(Time-INITIAL TIME)))
+	~	Mt/Year
+	~	Counterfactual packaging demand without the four modeled rebound mechanisms. \
+		Baseline Demand Growth Rate is set to zero by default to isolate rebound.
+		
+		This is the amount of packaging the system would want without any rebound \
+		mechanism.
+	|
+
+Base Packaging Demand=
+146
+	~	Mt/Year
+	~	Geyer et al. (2017) Table S5: global primary plastics production for \
+		packaging in 2015 = 146 Mt.
+	|
+
+Baseline Demand Growth Rate=0.04
+	~	1/Year
+	~	Implied by OECD (2022): 460 Mt (2019) → 1,231 Mt (2060), ≈2.4%/yr; \
+		Zheng and Suh (2019) report 4%/yr for 2010–2015.
+	|
+
+Packaging Lifetime=
+0.5
+	~	Year
+	~	Geyer et al. (2017) Table S4: mean product lifetime for packaging = 0.5 \
+		year.
+	|
+
+Initial Packaging in Use=
+70.5
+	~	Mt
+	~	Derived initialization: 141 Mt/year 2015 packaging waste generation (Geyer \
+		et al. Table S5) times 0.5-year mean lifetime.
+	|
+
+Initial Waste Stock=
+35.25
+	~	Mt
+	~	Initialization chosen so a 0.25-year processing time produces \
+		approximately 141 Mt/year of waste processing at the start.
+	|
+
+Waste Processing Time=
+0.25
+	~	Year
+	~	ASSUMPTION. Average residence time of packaging waste before treatment.
+	|
+
+Recycling Fraction=
+WITH LOOKUP(Time, ([(2015,0)-(2050,1)],(2015,0.18),(2030,0.3),(2050,0.44)))
+	~	dmnl
+	~	SCENARIO / approximate visual digitization of the trajectory in Geyer, \
+		Jambeck and Law (2017) Supplementary Figure S7. Figure S7 explicitly \
+		projects global recycling, incineration and discard trends from the \
+		historical period ending in 2014 to 2050. The 2015, 2030 and 2050 points \
+		used here are approximate graph-read values, NOT tabulated observations. \
+		Replace with a reproducible digitized series or alternative scenario \
+		dataset for final empirical analysis.
+	|
+
+Incineration Fraction=
+WITH LOOKUP(Time, ([(2015,0)-(2050,1)],(2015,0.24),(2030,0.35),(2050,0.5)))
+	~	dmnl
+	~	SCENARIO / approximate visual digitization of Geyer, Jambeck and Law \
+		(2017) Supplementary Figure S7. The 2015 value is an approximate \
+		continuation of the historical endpoint shown in the figure and the \
+		2030/2050 values are approximate projected graph-read values, not \
+		tabulated source data. Sensitivity testing or replacement with a \
+		reproducibly digitized trajectory is recommended.
+	|
+
+Discard Fraction=
+MAX(0,1-Recycling Fraction-Incineration Fraction)
+	~	dmnl
+	~	Residual disposal fraction so recycling + incineration + discard = 1.
+	|
+
+Recycling Yield=0.95
+	~	dmnl
+	~	Filter loss 2.5% + batch-change loss 2.5% = 5% 
+		Klotz, Haupt & Hellweg (2023), J. Industrial Ecology 27(4):1043–1059
+	|
+
+Initial Secondary Plastic Stock=
+10
+	~	Mt
+	~	ASSUMPTION. Initial buffer of usable global recycled plastic. Modify \
+		during calibration.
+	|
+
+Secondary Use Adjustment Time=0.25
+	~	Year
+	~	Calibration parameter
+	|
+
+Technical Limit=1
+	~	dmnl
+	~	Technical limit on the share of reference packaging demand that secondary \
+		plastic can supply (upper bound on Ks/D). 1 = no technical limit: all \
+		recycled material in the Secondary Plastic Stock can be used by \
+		producers, limited only by the stock and the adjustment time. Values \
+		below 1 represent limits from material quality, contamination or \
+		market absorption. Tested range 0.35-1.00.
+	|
+
+********************************************************
+	.IMPERFECT SUBSTITUTION REBOUND
+********************************************************~
+		Consequential displacement layer. Physical secondary use is kept separate \
+		from counterfactual primary-production displacement.
+	|
+
+Expected Primary Use with Perfect Substitution=MAX(0,Reference Packaging Demand-Secondary plastic use\
+		)
+	~	Mt/Year
+	~	Primary use expected under the engineering assumption of 1:1 displacement.
+	|
+
+Imperfect Substitution Addition=Secondary plastic use-Primary Production Displaced
+	~	Mt/Year
+	~	The portion of secondary plastic use that does not result in an equivalent \
+		reduction in primary production because market displacement is imperfect.
+	|
+
+Alpha Scrap Market Response=1
+	~	dmnl
+	~	Alpha follows the scrap-market response concept in Geyer and Zink (2026). α = 1 \
+		means that the increase in secondary plastic associated with the packaging \
+		system is assumed not to crowd out scrap collection or secondary \
+		production elsewhere.
+		
+		secondary plastic kita benar-benar menambah secondary market sebanyak apa?
+	|
+
+Effective Secondary market change=Secondary plastic use*Alpha Scrap Market Response
+	~	Mt/Year
+	~	Secondary-material use that is consequentially relevant for primary-market \
+		displacement after applying the explicit scrap-market response alpha. This \
+		is a consequential accounting variable, not an additional physical flow.
+	|
+
+Primary Production Displaced=Effective Secondary market change*Effective beta primary market response
+	~	Mt/Year
+	~	Counterfactual primary production avoided by secondary use after applying \
+		alpha and beta. This is NOT a physical flow in the MFA mass balance.
+	|
+
+Imperfect Substitution Switch=0
+	~	dmnl
+	~	Scenario switch: 0 = perfect beta=1 substitution; 1 = imperfect \
+		substitution beta active. Alpha is a separate explicit boundary parameter.
+	|
+
+Beta primary market response=0.7
+	~	dmnl
+	~	Geyer and Zink (2026) provide the beta concept for imperfect primary-production \
+		displacement. β represents the degree to which a change in secondary \
+		production induces an opposite change in primary production. A value of \
+		0.70 means that a 1 Mt effective increase in secondary production is \
+		assumed to reduce primary production by 0.70 Mt.
+		
+		For parameterization, the literature ranges supplied for Huysveld et al. (2022) span \
+		approximately 0.78-1.00 for higher-quality / food-contact-compatible \
+		substitution and 0.35-0.79 for lower-quality / non-food-contact \
+		applications. Use 0.70 only as a blended central scenario and \
+		sensitivity-test the broader range 0.35-1.00.
+		
+		tambahan secondary market itu benar-benar menurunkan virgin production \
+		sebanyak apa?
+	|
+
+Effective beta primary market response=
+IF THEN ELSE(Imperfect Substitution Switch=1,Beta primary market response,1)
+	~	dmnl
+	~	Active beta displacement coefficient. When the switch is off beta=1, while \
+		Alpha Scrap Market Response remains explicit.
+	|
+
+********************************************************
+	.PRICE REBOUND
+********************************************************~
+		Demand-side market response to increased secondary supply and lower \
+		average material price.
+	|
+
+Secondary Share Proxy=MIN(1,Secondary plastic use/MAX(0.001,Reference Packaging Demand\
+		))
+	~	dmnl
+	~	Lag-free proxy for secondary-material penetration used to avoid an \
+		algebraic loop in the price module.
+	|
+
+Price Rebound Switch=0
+	~	dmnl
+	~	Scenario switch: 0 = price rebound off; 1 = price rebound on.
+	|
+
+Secondary Price Discount=0.25
+	~	dmnl
+	~	ASSUMPTION. Secondary plastic price discount relative to primary material. Zink and \
+		Geyer (2017) discuss recycled plastics being discounted when quality is \
+		lower, but do not provide a universal numerical value.
+		
+		order-of-magnitude cross-check terhadap diskon harga \
+		recyclate-olahan-vs-virgin yang dilaporkan sumber industri (10-30%, \
+		non-peer-reviewed); catatan bahwa diskon di tingkat scrap mentah jauh \
+		lebih besar (EEA/Eurostat:  77% untuk PE 2023)
+	|
+
+Average Material Price Index=
+MAX(0.2,1-Price Rebound Switch*Secondary Price Discount*Secondary Share Proxy)
+	~	dmnl
+	~	Normalized average plastic-material price. Reference primary-material \
+		price index = 1.
+	|
+
+Price Elasticity of Packaging Demand=-0.6
+	~	dmnl
+	~	Generic elasticity assumption within the standard economic range for \
+		manufactured/industrial goods with imperfect substitutes (-0.3 to -0.9). \
+		No packaging-specific econometric estimate exists in the literature beyond \
+		Dikgang et al. (2010/2012), which is excluded due to near-zero price-base \
+		distortion and category mismatch (retail bags vs. aggregate packaging).
+	|
+
+Price Demand Multiplier=
+Average Material Price Index^Price Elasticity of Packaging Demand
+	~	dmnl
+	~	Demand response to material-price reduction.
+	|
+
+Price Adjusted Packaging Demand=
+Reference Packaging Demand*Price Demand Multiplier
+	~	Mt/Year
+	~	Desired packaging demand after the Price rebound channel.
+	|
+
+********************************************************
+	.OUTPUT REBOUND
+********************************************************~
+		Producer-side expansion due to circular cost savings and reinvestment.
+	|
+
+Output Rebound Switch=0
+	~	dmnl
+	~	Scenario switch: 0 = output rebound off; 1 = output rebound on.
+	|
+
+Secondary Unit Cost Advantage=
+0.2
+	~	dmnl
+	~	ASSUMPTION. Relative unit-cost advantage associated with secondary \
+		material and circular production.
+	|
+
+Circular Cost Saving Fraction=
+Secondary Share Proxy*Secondary Unit Cost Advantage
+	~	dmnl
+	~	Fractional cost saving generated by secondary-material use.
+	|
+
+Output Expansion Sensitivity=
+1
+	~	dmnl
+	~	ASSUMPTION. Producer output-response sensitivity to circular cost savings.
+	|
+
+Producer Output Expansion=
+Output Rebound Switch*Output Expansion Sensitivity*Circular Cost Saving Fraction*Reference Packaging Demand
+	~	Mt/Year
+	~	Additional producer-induced desired output associated with cost savings.
+	|
+
+Initial Production Capacity=
+170
+	~	Mt/Year
+	~	ASSUMPTION. Initial capacity is set slightly above Geyer 2015 packaging \
+		production of 146 Mt/year.
+	|
+
+Capacity Lifetime=
+20
+	~	Year
+	~	ASSUMPTION. Average lifetime of installed packaging production capacity.
+	|
+
+Baseline Capacity Replacement=Capacity retirement
+	~	Mt/Year/Year
+	~	Endogenous replacement of retired capacity. Because this equals Capacity \
+		retirement, the baseline system has zero net capacity change unless an \
+		Output rebound creates an additional capacity gap.
+	|
+
+Desired Production Capacity=Reference Packaging Demand+Producer Output Expansion
+	~	Mt/Year
+	~	Desired installed production capacity implied by baseline market size plus \
+		the producer-side Output rebound. This is a target, not a physical \
+		material flow.
+	|
+
+Capacity Adjustment Time=3
+	~	Year
+	~	ASSUMPTION / sensitivity parameter. Average time required for producers to \
+		translate a capacity gap into new installed production capacity.
+	|
+
+Capacity Gap=MAX(0,Desired Production Capacity-Production Capacity)
+	~	Mt/Year
+	~	Gap between desired and currently installed production capacity.
+	|
+
+Output Capacity Expansion Rate=Capacity Gap/Capacity Adjustment Time
+	~	Mt/Year/Year
+	~	Endogenous capacity-expansion flow. When Output rebound is off, Producer \
+		Output Expansion is zero and capacity converges to the baseline \
+		requirement. When Output rebound is active, circular cost savings raise \
+		desired capacity and this flow gradually expands the installed-capacity \
+		stock.
+	|
+
+Net Capacity Change=Capacity Addition-Capacity retirement
+	~	Mt/Year/Year
+	~	Diagnostic net change in installed production capacity. Positive values \
+		indicate capacity expansion; zero indicates steady installed capacity.
+	|
+
+********************************************************
+	.TIME REBOUND
+********************************************************~
+		Producer-side throughput rebound from improvements in production time, \
+		changeover time, downtime or other time-related operating efficiency. The \
+		mechanism is deliberately NOT triggered by recycling or circularity itself.
+	|
+
+Time Rebound Switch=0
+	~	dmnl
+	~	Scenario switch: 0 = Time rebound off; 1 = production-time efficiency \
+		improvement active.
+	|
+
+Production Time Efficiency Improvement=0.1
+	~	dmnl
+	~	Fractional reduction in effective production time per unit (or equivalent \
+		time loss) relative to baseline. The 0.10 central value is a global \
+		scenario assumption, not an empirical global estimate. Literature examples \
+		supplied for model development (including Haddad et al. 2021 and Braglia \
+		et al. 2025) motivate testing wider efficiency ranges; case-specific \
+		improvements such as large changeover-time reductions should be treated as \
+		sensitivity bounds rather than global central values.
+	|
+
+Effective Time Efficiency Improvement=
+Time Rebound Switch*MIN(0.95,MAX(0,Production Time Efficiency Improvement))
+	~	dmnl
+	~	Active fractional time-efficiency improvement. Capped below 1 to prevent \
+		division by zero in the throughput multiplier.
+	|
+
+Time Efficiency Multiplier=
+1/MAX(0.05,1-Effective Time Efficiency Improvement)
+	~	dmnl
+	~	Throughput multiplier implied by a reduction in effective production time \
+		per unit. For example, a 10 percent reduction gives 1/(1-0.10)=1.111, i.e. \
+		11.1 percent more potential throughput from the same installed capacity.
+	|
+
+Effective Production Capacity=
+Production Capacity*Time Efficiency Multiplier
+	~	Mt/Year
+	~	Potential annual throughput after the Time rebound. This does NOT force \
+		actual production to rise: Actual Packaging Production remains constrained \
+		by the minimum of desired production and effective capacity.
+	|
+
+********************************************************
+	.INTEGRATED PRODUCTION AND REBOUND
+********************************************************~
+		Combines the four mechanisms while preserving physical mass balance.
+	|
+
+Physical Mass Balance Error=Actual Packaging Production-Primary plastic use-Secondary plastic use
+	~	Mt/Year
+	~	Diagnostic. Should remain approximately zero.
+	~	:SUPPLEMENTARY 
+	|
+
+Total Production Increase due to Rebound=Actual Packaging Production-Reference Packaging Demand
+	~	Mt/Year
+	~	Increase in total packaging production relative to the no-rebound \
+		counterfactual.
+	|
+
+Rebound Magnitude=IF THEN ELSE(Secondary plastic use>0,(Primary plastic use-Expected Primary Use with Perfect Substitution\
+		)/Secondary plastic use
+	,0)
+	~	dmnl
+	~	Fraction of the expected 1:1 primary-production saving offset by all \
+		modeled rebound channels. Values >1 indicate more than full \
+		offset/backfire relative to the expected displacement.
+	~	:SUPPLEMENTARY 
+	|
+
+Expected Primary Reduction=Reference Packaging Demand-Expected Primary Use with Perfect Substitution
+	~	Mt/Year
+	~	Primary-material reduction expected under perfect 1:1 displacement and no \
+		additional production response.
+	|
+
+Actual Primary Reduction=Reference Packaging Demand-Primary plastic use
+	~	Mt/Year
+	~	Realized reduction in primary plastic use after all active rebound \
+		mechanisms. A negative value indicates backfire in primary-material use.
+	|
+
+Primary Rebound Gap=Expected Primary Reduction-Actual Primary Reduction
+	~	Mt/Year
+	~	Amount of expected primary-material saving that is taken back by rebound.
+	|
+
+Backfire Indicator=IF THEN ELSE(Actual Primary Reduction<0,1,0)
+	~	dmnl
+	~	1 when primary plastic use exceeds the no-rebound reference demand; \
+		otherwise 0.
+	|
+
+Price Rebound Contribution=Price Adjusted Packaging Demand-Reference Packaging Demand
+	~	Mt/Year
+	~	Gross demand increase attributable to the Price module before capacity \
+		constraints.
+	|
+
+Imperfect Substitution Contribution=Imperfect Substitution Addition
+	~	Mt/Year
+	~	Gross additional production associated with incomplete primary \
+		displacement.
+	|
+
+Output Rebound Contribution=Producer Output Expansion
+	~	Mt/Year
+	~	Gross desired-output expansion from the producer-side Output module.
+	|
+
+Time Rebound Potential=MAX(0,Effective Production Capacity-Production Capacity)
+	~	Mt/Year
+	~	Additional annual throughput capacity enabled by the Time rebound \
+		mechanism. This is potential rather than necessarily realized production.
+	|
+
+Actual Packaging Production=Price Adjusted Packaging Demand+Imperfect Substitution Addition\
+		+Producer Output Expansion
+	~	Mt/Year
+	~	This is how much packaging the system wants to produce after the Price, Imperfect \
+		Substitution, and Output mechanisms have had their say. It is a 'wish' or \
+		required production level, not necessarily what factories can actually \
+		make. 
+		
+		Desired production after Price, Imperfect Substitution, and Output rebound \
+		channels. Producer Output Expansion also raises Desired Production \
+		Capacity. the installed-capacity stock adjusts with a delay, preventing \
+		instantaneous producer expansion. Time rebound acts only through effective \
+		capacity.
+	|
+
+Circular Economy Rebound Indicator=
+IF THEN ELSE(Total Production Increase due to Rebound>0,1,0)
+	~	dmnl
+	~	Binary diagnostic analogous to the Zink and Geyer (2017) condition that \
+		circular economy rebound occurs when the change in secondary plus primary \
+		production is positive.
+	~	:SUPPLEMENTARY 
+	|
+
+Treatment Fraction Error=
+1-Recycling Fraction-Incineration Fraction-Discard Fraction
+	~	dmnl
+	~	Diagnostic. Should remain approximately zero.
+	~	:SUPPLEMENTARY 
+	|
+
+********************************************************
+	.SIMULATION CONTROL
+********************************************************~
+		Time settings.
+	|
+
+INITIAL TIME  = 2015
+	~	Year
+	~	Simulation start.
+	|
+
+FINAL TIME  = 2050
+	~	Year
+	~	Simulation end.
+	|
+
+TIME STEP  = 0.25
+	~	Year
+	~	Numerical integration time step (1/16 year).
+	|
+
+SAVEPER  = 
+        TIME STEP
+	~	Year
+	~	Save frequency.
+	|
+
+\\\---/// Sketch information - do not modify anything except names
+V300  Do not put anything below this section - it will be ignored
+*View 1 - Physical MFA Core
+$192-192-192,0,Arial|11||0-0-0|0-0-0|0-0-255|-1--1--1|-1--1--1|96,96,82,0
+10,1,Packaging in Use,890,344,72,24,3,3,0,0,0,0,0,0,0,0,0,0,0,0
+10,2,Waste Stock,1245,347,91,22,3,3,0,0,0,0,0,0,0,0,0,0,0,0
+10,3,Secondary Plastic Stock,1212,651,78,24,3,3,0,0,0,0,0,0,0,0,0,0,0,0
+10,4,Reference Packaging Demand,307,284,82,14,8,3,0,0,0,0,0,0,0,0,0,0,0,0
+10,5,Price Demand Multiplier,1776,-82,72,14,8,3,0,0,0,0,0,0,0,0,0,0,0,0
+10,6,Beta primary market response,586,667,90,14,8,3,0,0,0,0,0,0,0,0,0,0,0,0
+10,7,Effective Production Capacity,878,214,88,14,8,3,0,0,0,0,0,0,0,0,0,0,0,0
+10,8,Producer Output Expansion,574,-28,78,14,8,3,0,0,0,0,0,0,0,0,0,0,0,0
+10,9,Actual Packaging Production,620,178,88,14,8,3,0,0,0,0,0,0,0,0,0,0,0,0
+10,10,Waste Processing,1468,269,56,14,8,3,0,0,0,0,0,0,0,0,0,0,0,0
+10,11,Recycling Fraction,1527,521,58,14,8,3,0,0,0,0,0,0,0,0,0,0,0,0
+10,12,Incineration Fraction,1394,151,62,14,8,3,0,0,0,0,0,0,0,0,0,0,0,0
+10,13,Discard Fraction,1752,328,50,14,8,3,0,0,0,0,0,0,0,0,0,0,0,0
+10,14,Recycling Yield,1317,556,52,14,8,3,0,0,0,0,0,0,0,0,0,0,0,0
+10,15,Technical Limit,750,749,68,14,8,3,0,0,0,0,0,0,0,0,0,0,0,0
+1,16,8,9,1,0,0,0,0,64,0,-1--1--1,,1|(626,71)|
+1,17,2,10,1,0,0,0,0,64,0,-1--1--1,,1|(1360,333)|
+10,18,Initial Packaging in Use,990,489,47,13,8,2,0,3,-1,0,0,0,128-128-128,0-0-0,|||128-128-128,0,0,0,0,0,0
+1,19,18,1,1,0,0,0,0,64,1,-1--1--1,,1|(956,414)|
+10,20,Initial Waste Stock,1124,259,54,8,8,2,0,3,-1,0,0,0,128-128-128,0-0-0,|||128-128-128,0,0,0,0,0,0
+1,21,20,2,1,0,0,0,0,64,1,-1--1--1,,1|(1160,301)|
+10,22,Packaging Lifetime,1112,487,55,8,8,2,0,3,-1,0,0,0,128-128-128,0-0-0,|||128-128-128,0,0,0,0,0,0
+10,23,Initial Secondary Plastic Stock,1213,788,47,13,8,2,0,3,-1,0,0,0,128-128-128,0-0-0,|||128-128-128,0,0,0,0,0,0
+10,24,Secondary Use Adjustment Time,940,801,47,13,8,2,0,3,-1,0,0,0,128-128-128,0-0-0,|||128-128-128,0,0,0,0,0,0
+10,25,Base Packaging Demand,176,197,46,13,8,2,0,3,-1,0,0,0,128-128-128,0-0-0,|||128-128-128,0,0,0,0,0,0
+1,26,25,4,1,0,0,0,0,64,0,-1--1--1,,1|(235,210)|
+10,27,Baseline Demand Growth Rate,133,248,50,13,8,2,0,3,-1,0,0,0,128-128-128,0-0-0,|||128-128-128,0,0,0,0,0,0
+10,28,Time,198,115,21,8,8,2,0,3,-1,0,0,0,128-128-128,0-0-0,|||128-128-128,0,0,0,0,0,0
+1,29,28,4,1,0,0,0,0,64,0,-1--1--1,,1|(271,198)|
+10,30,Average Material Price Index,1768,-157,48,13,8,2,0,3,-1,0,0,0,128-128-128,0-0-0,|||128-128-128,0,0,0,0,0,0
+1,31,30,5,1,0,0,0,0,64,0,-1--1--1,,1|(1769,-120)|
+10,32,Price Elasticity of Packaging Demand,1907,-147,55,13,8,2,0,3,-1,0,0,0,128-128-128,0-0-0,|||128-128-128,0,0,0,0,0,0
+1,33,32,5,1,0,0,0,0,64,0,-1--1--1,,1|(1869,-91)|
+10,34,Production Capacity,847,134,58,8,8,2,0,3,-1,0,0,0,128-128-128,0-0-0,|||128-128-128,0,0,0,0,0,0
+1,35,34,7,1,0,0,0,0,64,0,-1--1--1,,1|(866,176)|
+10,36,Time Efficiency Multiplier,1042,155,43,13,8,2,0,3,-1,0,0,0,128-128-128,0-0-0,|||128-128-128,0,0,0,0,0,0
+1,37,36,7,0,0,0,0,0,64,0,-1--1--1,,1|(0,0)|
+10,38,Circular Cost Saving Fraction,596,-149,45,13,8,2,0,3,-1,0,0,0,128-128-128,0-0-0,|||128-128-128,0,0,0,0,0,0
+1,39,38,8,1,0,0,0,0,64,0,-1--1--1,,1|(614,-82)|
+10,40,Output Expansion Sensitivity,471,-137,31,19,8,2,0,3,-1,0,0,0,128-128-128,0-0-0,|||128-128-128,0,0,0,0,0,0
+1,41,40,8,1,0,0,0,0,64,0,-1--1--1,,1|(510,-77)|
+10,42,Output Rebound Switch,730,-91,46,13,8,2,0,3,-1,0,0,0,128-128-128,0-0-0,|||128-128-128,0,0,0,0,0,0
+1,43,42,8,1,0,0,0,0,64,0,-1--1--1,,1|(659,-76)|
+1,44,4,8,1,0,0,0,0,64,0,-1--1--1,,1|(349,113)|
+10,45,Imperfect Substitution Addition,434,93,32,19,8,2,0,3,-1,0,0,0,128-128-128,0-0-0,|||128-128-128,0,0,0,0,0,0
+1,46,45,9,1,0,0,0,0,64,0,-1--1--1,,1|(475,146)|
+10,47,Price Adjusted Packaging Demand,779,43,55,13,8,2,0,3,-1,0,0,0,128-128-128,0-0-0,|||128-128-128,0,0,0,0,0,0
+1,48,47,9,1,0,0,0,0,64,0,-1--1--1,,1|(697,79)|
+10,49,Waste Processing Time,1575,279,47,13,8,2,0,3,-1,0,0,0,128-128-128,0-0-0,|||128-128-128,0,0,0,0,0,0
+1,50,49,10,1,0,0,0,0,64,0,-1--1--1,,1|(1543,292)|
+10,51,Time,1566,579,21,8,8,2,0,3,-1,0,0,0,128-128-128,0-0-0,|||128-128-128,0,0,0,0,0,0
+1,52,51,11,1,0,0,0,0,64,0,-1--1--1,,1|(1561,540)|
+10,53,Time,1393,72,21,8,8,2,0,3,-1,0,0,0,128-128-128,0-0-0,|||128-128-128,0,0,0,0,0,0
+1,54,53,12,1,0,0,0,0,64,0,-1--1--1,,1|(1409,101)|
+1,55,12,13,1,0,0,0,0,64,0,-1--1--1,,1|(1628,168)|
+1,56,11,13,1,0,0,0,0,64,0,-1--1--1,,1|(1682,465)|
+12,57,48,1661,219,10,8,0,3,0,0,-1,0,0,0,0,0,0,0,0,0
+1,58,60,2,100,0,0,22,0,192,0,-1--1--1,,1|(1262,301)|
+1,59,60,57,4,0,0,22,0,192,0,-1--1--1,,3|(1262,219)|(1262,219)|(1456,219)|
+11,60,0,1262,269,6,8,34,3,0,0,4,0,0,0,0,0,0,0,0,0
+10,61,Incineration,1314,269,46,26,40,3,0,0,-1,0,0,0,0,0,0,0,0,0
+1,62,12,61,1,0,0,0,0,192,0,-1--1--1,,1|(1301,165)|
+1,63,10,61,1,0,0,0,0,192,0,-1--1--1,,1|(1373,242)|
+12,64,48,1653,349,10,8,0,3,0,0,-1,0,0,0,0,0,0,0,0,0
+1,65,67,2,100,0,0,22,0,192,0,-1--1--1,,1|(1393,349)|
+1,66,67,64,4,0,0,22,0,192,0,-1--1--1,,1|(1552,349)|
+11,67,0,1456,349,6,8,34,3,0,0,1,0,0,0,0,0,0,0,0,0
+10,68,Discard,1456,383,46,26,40,3,0,0,-1,0,0,0,0,0,0,0,0,0
+1,69,13,67,1,0,0,0,0,192,0,-1--1--1,,1|(1637,375)|
+1,70,10,68,1,0,0,0,0,192,0,-1--1--1,,1|(1444,311)|
+12,71,48,1658,451,10,8,0,3,0,0,-1,0,0,0,0,0,0,0,0,0
+1,72,74,2,100,0,0,22,0,192,0,-1--1--1,,1|(1264,388)|
+1,73,74,71,4,0,0,22,0,192,0,-1--1--1,,3|(1264,451)|(1264,451)|(1456,451)|
+11,74,0,1264,415,6,8,34,3,0,0,4,0,0,0,0,0,0,0,0,0
+10,75,Recycling Loss,1316,415,46,26,40,3,0,0,-1,0,0,0,0,0,0,0,0,0
+1,76,11,75,1,0,0,0,0,192,0,-1--1--1,,1|(1365,422)|
+1,77,10,75,1,0,0,0,0,192,0,-1--1--1,,1|(1440,398)|
+1,78,14,75,1,0,0,0,0,192,0,-1--1--1,,1|(1360,481)|
+1,79,81,1,100,0,0,22,0,192,0,-1--1--1,,1|(1007,346)|
+1,80,81,2,4,0,0,22,0,192,0,-1--1--1,,1|(1109,346)|
+11,81,0,1058,346,6,8,34,3,0,0,1,0,0,0,0,0,0,0,0,0
+10,82,Waste generation,1058,380,49,26,40,3,0,0,-1,0,0,0,0,0,0,0,0,0
+1,83,22,82,1,0,0,0,0,192,0,-1--1--1,,1|(1070,434)|
+1,84,1,82,1,0,0,0,0,192,0,-1--1--1,,1|(980,311)|
+12,85,48,484,344,10,8,0,3,0,0,-1,0,0,0,0,0,0,0,0,0
+1,86,88,85,100,0,0,22,0,192,0,-1--1--1,,1|(572,344)|
+1,87,88,1,4,0,0,22,0,192,0,-1--1--1,,1|(740,344)|
+11,88,0,656,344,6,8,34,3,0,0,1,0,0,0,0,0,0,0,0,0
+10,89,Primary plastic use,656,378,54,26,40,3,0,0,-1,0,0,0,0,0,0,0,0,0
+1,90,92,2,100,0,0,22,0,192,0,-1--1--1,,1|(1183,426)|
+1,91,92,3,4,0,0,22,0,192,0,-1--1--1,,1|(1183,561)|
+11,92,0,1183,489,8,6,33,3,0,0,4,0,0,0,0,0,0,0,0,0
+10,93,Recycling,1237,489,46,26,40,3,0,0,-1,0,0,0,0,0,0,0,0,0
+1,94,10,93,1,0,0,0,0,192,0,-1--1--1,,1|(1399,389)|
+1,95,11,93,1,0,0,0,0,192,0,-1--1--1,,1|(1316,483)|
+1,96,14,93,1,0,0,0,0,192,0,-1--1--1,,1|(1294,519)|
+1,97,99,3,100,0,0,22,0,192,0,-1--1--1,,1|(1026,650)|
+1,98,99,1,4,0,0,22,0,192,0,-1--1--1,,3|(893,650)|(893,651)|(893,509)|
+11,99,0,912,650,6,8,34,3,0,0,1,0,0,0,0,0,0,0,0,0
+10,100,Secondary plastic use,912,684,60,26,40,3,0,0,-1,0,0,0,0,0,0,0,0,0
+1,101,15,100,1,0,0,0,0,192,0,-1--1--1,,1|(869,738)|
+1,102,24,100,1,0,0,0,0,192,0,-1--1--1,,1|(962,747)|
+1,103,3,100,1,0,0,0,0,192,0,-1--1--1,,1|(1089,682)|
+1,104,100,89,1,0,0,0,0,192,0,-1--1--1,,1|(706,477)|
+1,105,4,100,1,0,0,0,0,64,0,-1--1--1,,1|(570,516)|
+1,106,9,89,1,0,0,0,0,192,0,-1--1--1,,1|(608,261)|
+10,107,Maximum packaging demand,275,418,57,26,8,3,0,0,-1,0,0,0,0,0,0,0,0,0
+10,108,Demand logistic rate,145,348,57,26,8,3,0,0,-1,0,0,0,0,0,0,0,0,0
+1,109,107,4,1,0,0,0,0,192,0,-1--1--1,,1|(299,365)|
+1,110,27,108,1,0,0,0,0,192,0,-1--1--1,,1|(86,292)|
+1,111,25,108,1,0,0,0,0,192,0,-1--1--1,,1|(57,192)|
+1,112,107,108,1,0,0,0,0,192,0,-1--1--1,,1|(176,423)|
+1,113,108,4,0,0,0,0,0,64,0,-1--1--1,,1|(0,0)|
+10,114,INITIAL TIME,429,219,42,8,8,2,0,3,-1,0,0,0,128-128-128,0-0-0,|||128-128-128,0,0,0,0,0,0
+1,115,114,4,1,0,0,0,0,64,0,-1--1--1,,1|(367,234)|
+\\\---/// Sketch information - do not modify anything except names
+V300  Do not put anything below this section - it will be ignored
+*View 2 - Price Rebound
+$192-192-192,0,Arial|11||0-0-0|0-0-0|0-0-255|-1--1--1|-1--1--1|96,96,132,0
+10,1,Price Rebound Switch,465,205,70,14,8,3,0,0,0,0,0,0,0,0,0,0,0,0
+10,2,Reference Packaging Demand,753,378,85,14,8,3,0,0,0,0,0,0,0,0,0,0,0,0
+10,3,Secondary Share Proxy,370,326,72,14,8,3,0,0,0,0,0,0,0,0,0,0,0,0
+10,4,Secondary Price Discount,645,191,75,14,8,3,0,0,0,0,0,0,0,0,0,0,0,0
+10,5,Average Material Price Index,604,277,85,14,8,3,0,0,0,0,0,0,0,0,0,0,0,0
+10,6,Price Elasticity of Packaging Demand,842,184,110,14,8,3,0,0,0,0,0,0,0,0,0,0,0,0
+10,7,Price Demand Multiplier,844,277,75,14,8,3,0,0,0,0,0,0,0,0,0,0,0,0
+10,8,Price Adjusted Packaging Demand,1064,277,95,14,8,3,0,0,0,0,0,0,0,0,0,0,0,0
+1,9,2,3,1,0,0,0,0,64,0,-1--1--1,,1|(555,361)|
+1,10,1,5,1,0,0,0,0,64,0,-1--1--1,,1|(529,244)|
+1,11,3,5,1,0,0,0,0,64,0,-1--1--1,,1|(492,304)|
+1,12,4,5,1,0,0,0,0,64,0,-1--1--1,,1|(637,233)|
+1,13,5,7,0,0,0,0,0,64,0,-1--1--1,,1|(0,0)|
+1,14,6,7,1,0,0,0,0,64,0,-1--1--1,,1|(868,225)|
+1,15,7,8,0,0,0,0,0,64,0,-1--1--1,,1|(0,0)|
+1,16,2,8,1,0,0,0,0,64,0,-1--1--1,,1|(893,341)|
+10,17,Secondary Plastic Stock,-86,323,37,13,8,2,0,3,-1,0,0,0,128-128-128,0-0-0,|||128-128-128,0,0,0,0,0,0
+10,18,Secondary Use Adjustment Time,-43,584,47,13,8,2,0,3,-1,0,0,0,128-128-128,0-0-0,|||128-128-128,0,0,0,0,0,0
+10,19,Technical Limit,-78,433,49,13,8,2,0,3,-1,0,0,0,128-128-128,0-0-0,|||128-128-128,0,0,0,0,0,0
+10,20,Base Packaging Demand,800,560,46,13,8,2,0,3,-1,0,0,0,128-128-128,0-0-0,|||128-128-128,0,0,0,0,0,0
+1,21,20,2,1,0,0,0,0,64,0,-1--1--1,,1|(790,476)|
+10,22,Baseline Demand Growth Rate,612,535,50,13,8,2,0,3,-1,0,0,0,128-128-128,0-0-0,|||128-128-128,0,0,0,0,0,0
+10,23,Time,954,493,21,8,8,2,0,3,-1,0,0,0,128-128-128,0-0-0,|||128-128-128,0,0,0,0,0,0
+1,24,23,2,1,0,0,0,0,64,0,-1--1--1,,1|(879,410)|
+10,25,Secondary plastic use,260,231,32,13,8,2,0,3,-1,0,0,0,128-128-128,0-0-0,|||128-128-128,0,0,0,0,0,0
+1,26,25,3,1,0,0,0,0,64,0,-1--1--1,,1|(273,288)|
+10,27,Demand logistic rate,666,463,59,8,8,2,0,3,-1,0,0,0,128-128-128,0-0-0,|||128-128-128,0,0,0,0,0,0
+1,28,27,2,1,0,0,0,0,64,0,-1--1--1,,1|(708,431)|
+10,29,INITIAL TIME,486,409,42,8,8,2,0,3,-1,0,0,0,128-128-128,0-0-0,|||128-128-128,0,0,0,0,0,0
+1,30,29,2,1,0,0,0,0,64,0,-1--1--1,,1|(596,405)|
+10,31,Maximum packaging demand,1020,391,54,13,8,2,0,3,-1,0,0,0,128-128-128,0-0-0,|||128-128-128,0,0,0,0,0,0
+1,32,31,2,1,0,0,0,0,64,0,-1--1--1,,1|(909,374)|
+\\\---/// Sketch information - do not modify anything except names
+V300  Do not put anything below this section - it will be ignored
+*View 3 - Imperfect Substitution
+$192-192-192,0,Arial|11||0-0-0|0-0-0|0-0-255|-1--1--1|-1--1--1|96,96,120,0
+10,1,Imperfect Substitution Switch,708,114,95,14,8,3,0,0,0,0,0,0,0,0,0,0,0,0
+10,2,Beta primary market response,927,114,95,14,8,3,0,0,0,0,0,0,0,0,0,0,0,0
+10,3,Effective beta primary market response,825,202,85,14,8,3,0,0,0,0,0,0,0,0,0,0,0,0
+10,4,Primary Production Displaced,667,298,95,14,8,3,0,0,0,0,0,0,0,0,0,0,0,0
+10,5,Expected Primary Use with Perfect Substitution,498,437,125,14,8,3,0,0,0,0,0,0,0,0,0,0,0,0
+10,6,Reference Packaging Demand,407,550,90,14,8,3,0,0,0,0,0,0,0,0,0,0,0,0
+10,7,Imperfect Substitution Addition,621,395,95,14,8,3,0,0,0,0,0,0,0,0,0,0,0,0
+10,8,Alpha Scrap Market Response,422,117,90,14,8,3,0,0,0,0,0,0,0,0,0,0,0,0
+10,9,Secondary plastic use,285,292,60,14,8,3,0,0,0,0,0,0,0,0,0,0,0,0
+10,10,Effective Secondary market change,458,207,125,14,8,3,0,0,0,0,0,0,0,0,0,0,0,0
+1,11,1,3,1,0,0,0,0,64,0,-1--1--1,,1|(748,163)|
+1,12,2,3,1,0,0,0,0,64,0,-1--1--1,,1|(884,167)|
+1,13,3,4,1,0,0,0,0,64,0,-1--1--1,,1|(751,270)|
+1,14,6,5,1,0,0,0,0,64,0,-1--1--1,,1|(474,515)|
+1,15,4,7,1,0,0,0,0,64,0,-1--1--1,,1|(657,348)|
+1,16,8,10,1,0,0,0,0,64,0,-1--1--1,,1|(428,164)|
+1,17,9,10,1,0,0,0,0,64,0,-1--1--1,,1|(351,240)|
+1,18,10,4,1,0,0,0,0,64,0,-1--1--1,,1|(555,262)|
+1,19,9,5,1,0,0,0,0,64,0,-1--1--1,,1|(427,339)|
+10,20,Base Packaging Demand,251,639,46,13,8,2,0,3,-1,0,0,0,128-128-128,0-0-0,|||128-128-128,0,0,0,0,0,0
+1,21,20,6,1,0,0,0,0,64,0,-1--1--1,,1|(309,585)|
+10,22,Baseline Demand Growth Rate,364,686,50,13,8,2,0,3,-1,0,0,0,128-128-128,0-0-0,|||128-128-128,0,0,0,0,0,0
+10,23,Time,519,649,21,8,8,2,0,3,-1,0,0,0,128-128-128,0-0-0,|||128-128-128,0,0,0,0,0,0
+1,24,23,6,1,0,0,0,0,64,0,-1--1--1,,1|(485,608)|
+1,25,9,7,1,0,0,0,0,64,0,-1--1--1,,1|(459,303)|
+1,26,6,9,1,0,0,0,0,64,0,-1--1--1,,1|(333,421)|
+10,27,Secondary Plastic Stock,77,290,37,13,8,2,0,3,-1,0,0,0,128-128-128,0-0-0,|||128-128-128,0,0,0,0,0,0
+1,28,27,9,1,0,0,0,0,64,0,-1--1--1,,1|(159,261)|
+10,29,Secondary Use Adjustment Time,61,387,47,13,8,2,0,3,-1,0,0,0,128-128-128,0-0-0,|||128-128-128,0,0,0,0,0,0
+1,30,29,9,1,0,0,0,0,64,0,-1--1--1,,1|(174,355)|
+10,31,Technical Limit,182,454,49,13,8,2,0,3,-1,0,0,0,128-128-128,0-0-0,|||128-128-128,0,0,0,0,0,0
+1,32,31,9,1,0,0,0,0,64,0,-1--1--1,,1|(244,392)|
+12,33,0,1293,397,300,200,0,15,0,0,1,0,0,0,0,0,0,0,0,0
+Primary_Plastic_Use
+10,34,Demand logistic rate,584,618,59,8,8,2,0,3,-1,0,0,0,128-128-128,0-0-0,|||128-128-128,0,0,0,0,0,0
+1,35,34,6,0,0,0,0,0,64,0,-1--1--1,,1|(0,0)|
+10,36,INITIAL TIME,641,569,42,8,8,2,0,3,-1,0,0,0,128-128-128,0-0-0,|||128-128-128,0,0,0,0,0,0
+1,37,36,6,0,0,0,0,0,64,0,-1--1--1,,1|(0,0)|
+10,38,Maximum packaging demand,383,649,54,13,8,2,0,3,-1,0,0,0,128-128-128,0-0-0,|||128-128-128,0,0,0,0,0,0
+1,39,38,6,0,0,0,0,0,64,0,-1--1--1,,1|(0,0)|
+\\\---/// Sketch information - do not modify anything except names
+V300  Do not put anything below this section - it will be ignored
+*View 4 - Output Rebound
+$192-192-192,0,Arial|11||0-0-0|0-0-0|0-0-255|-1--1--1|-1--1--1|96,96,130,0
+10,1,Production Capacity,1003,389,80,24,3,3,0,0,0,0,0,0,0,0,0,0,0,0
+12,2,48,402,382,10,8,0,3,0,0,-1,0,0,0,0,0,0,0,0,0
+10,3,Output Rebound Switch,451,316,72,14,8,3,0,0,0,0,0,0,0,0,0,0,0,0
+10,4,Circular Cost Saving Fraction,560,183,85,14,8,3,0,0,0,0,0,0,0,0,0,0,0,0
+10,5,Output Capacity Expansion Rate,742,267,95,14,8,3,0,0,0,0,0,0,0,0,0,0,0,0
+10,6,Producer Output Expansion,325,263,82,14,8,3,0,0,0,0,0,0,0,0,0,0,0,0
+10,7,Baseline Capacity Replacement,1118,263,88,14,8,3,0,0,0,0,0,0,0,0,0,0,0,0
+10,8,Capacity Lifetime,1399,292,60,14,8,3,0,0,0,0,0,0,0,0,0,0,0,0
+10,9,Reference Packaging Demand,209,387,90,14,8,3,0,0,0,0,0,0,0,0,0,0,0,0
+1,10,3,6,1,0,0,0,0,64,0,-1--1--1,,1|(397,272)|
+1,11,4,6,1,0,0,0,0,64,0,-1--1--1,,1|(432,208)|
+1,12,9,6,1,0,0,0,0,64,0,-1--1--1,,1|(297,341)|
+10,13,Initial Production Capacity,1003,533,47,13,8,2,0,3,-1,0,0,0,128-128-128,0-0-0,|||128-128-128,0,0,0,0,0,0
+1,14,13,1,1,0,0,0,0,64,1,-1--1--1,,1|(981,481)|
+10,15,Secondary Share Proxy,632,100,36,13,8,2,0,3,-1,0,0,0,128-128-128,0-0-0,|||128-128-128,0,0,0,0,0,0
+1,16,15,4,1,0,0,0,0,64,0,-1--1--1,,1|(615,141)|
+10,17,Secondary Unit Cost Advantage,839,147,45,13,8,2,0,3,-1,0,0,0,128-128-128,0-0-0,|||128-128-128,0,0,0,0,0,0
+1,18,17,4,1,0,0,0,0,64,0,-1--1--1,,1|(733,184)|
+10,19,Output Expansion Sensitivity,225,175,31,19,8,2,0,3,-1,0,0,0,128-128-128,0-0-0,|||128-128-128,0,0,0,0,0,0
+1,20,19,6,1,0,0,0,0,64,0,-1--1--1,,1|(257,242)|
+10,21,Base Packaging Demand,168,538,46,13,8,2,0,3,-1,0,0,0,128-128-128,0-0-0,|||128-128-128,0,0,0,0,0,0
+1,22,21,9,1,0,0,0,0,64,0,-1--1--1,,1|(192,470)|
+10,23,Baseline Demand Growth Rate,307,529,50,13,8,2,0,3,-1,0,0,0,128-128-128,0-0-0,|||128-128-128,0,0,0,0,0,0
+10,24,Time,49,486,21,8,8,2,0,3,-1,0,0,0,128-128-128,0-0-0,|||128-128-128,0,0,0,0,0,0
+1,25,24,9,1,0,0,0,0,64,0,-1--1--1,,1|(126,459)|
+1,26,28,2,100,0,0,22,0,192,0,-1--1--1,,1|(536,382)|
+1,27,28,1,4,0,0,22,0,192,0,-1--1--1,,1|(798,382)|
+11,28,0,667,382,6,8,34,3,0,0,1,0,0,0,0,0,0,0,0,0
+10,29,Capacity Addition,667,416,49,26,40,3,0,0,-1,0,0,0,0,0,0,0,0,0
+12,30,48,1677,882,10,8,0,3,0,0,-1,0,0,0,0,0,0,0,0,0
+1,31,5,29,1,0,0,0,0,192,0,-1--1--1,,1|(712,320)|
+12,32,48,1513,389,10,8,0,3,0,0,-1,0,0,0,0,0,0,0,0,0
+1,33,35,1,100,0,0,22,0,192,0,-1--1--1,,1|(1185,389)|
+1,34,35,32,4,0,0,22,0,192,0,-1--1--1,,1|(1401,389)|
+11,35,0,1293,389,6,8,34,3,0,0,1,0,0,0,0,0,0,0,0,0
+10,36,Capacity retirement,1293,423,54,26,40,3,0,0,-1,0,0,0,0,0,0,0,0,0
+1,37,8,36,1,0,0,0,0,192,0,-1--1--1,,1|(1388,339)|
+1,38,1,36,1,0,0,0,0,192,0,-1--1--1,,1|(1213,456)|
+1,39,36,7,1,0,0,0,0,64,0,-1--1--1,,1|(1211,320)|
+10,40,Capacity Adjustment Time,958,254,47,13,8,2,0,3,-1,0,0,0,128-128-128,0-0-0,|||128-128-128,0,0,0,0,0,0
+1,41,40,5,1,0,0,0,0,64,0,-1--1--1,,1|(880,277)|
+10,42,Capacity Gap,938,183,42,8,8,2,0,3,-1,0,0,0,128-128-128,0-0-0,|||128-128-128,0,0,0,0,0,0
+1,43,42,5,1,0,0,0,0,64,0,-1--1--1,,1|(835,204)|
+1,44,7,29,0,0,0,0,0,64,0,-1--1--1,,1|(0,0)|
+10,45,Demand logistic rate,169,258,59,8,8,2,0,3,-1,0,0,0,128-128-128,0-0-0,|||128-128-128,0,0,0,0,0,0
+1,46,45,9,0,0,0,0,0,64,0,-1--1--1,,1|(0,0)|
+10,47,INITIAL TIME,366,490,42,8,8,2,0,3,-1,0,0,0,128-128-128,0-0-0,|||128-128-128,0,0,0,0,0,0
+1,48,47,9,0,0,0,0,0,64,0,-1--1--1,,1|(0,0)|
+10,49,Maximum packaging demand,376,429,54,13,8,2,0,3,-1,0,0,0,128-128-128,0-0-0,|||128-128-128,0,0,0,0,0,0
+1,50,49,9,0,0,0,0,0,64,0,-1--1--1,,1|(0,0)|
+\\\---/// Sketch information - do not modify anything except names
+V300  Do not put anything below this section - it will be ignored
+*View 5 - Time Rebound
+$192-192-192,0,Arial|11||0-0-0|0-0-0|0-0-255|-1--1--1|-1--1--1|96,96,132,0
+10,1,Production Capacity,494,362,82,14,8,3,0,0,0,0,0,0,0,0,0,0,0,0
+10,2,Time Rebound Switch,606,116,70,14,8,3,0,0,0,0,0,0,0,0,0,0,0,0
+10,3,Production Time Efficiency Improvement,384,119,105,14,8,3,0,0,0,0,0,0,0,0,0,0,0,0
+10,4,Effective Time Efficiency Improvement,497,178,110,14,8,3,0,0,0,0,0,0,0,0,0,0,0,0
+10,5,Time Efficiency Multiplier,499,233,82,14,8,3,0,0,0,0,0,0,0,0,0,0,0,0
+10,6,Effective Production Capacity,497,299,95,14,8,3,0,0,0,0,0,0,0,0,0,0,0,0
+1,7,2,4,1,0,0,0,0,64,0,-1--1--1,,1|(525,137)|
+1,8,3,4,1,0,0,0,0,64,0,-1--1--1,,1|(456,139)|
+1,9,4,5,1,0,0,0,0,64,0,-1--1--1,,1|(503,209)|
+1,10,5,6,1,0,0,0,0,64,0,-1--1--1,,1|(510,266)|
+1,11,1,6,1,0,0,0,0,64,0,-1--1--1,,1|(503,332)|
+10,12,Capacity Addition,625,463,51,8,8,2,0,3,-1,0,0,0,128-128-128,0-0-0,|||128-128-128,0,0,0,0,0,0
+1,13,12,1,1,0,0,0,0,64,0,-1--1--1,,1|(591,403)|
+10,14,Capacity retirement,364,460,57,8,8,2,0,3,-1,0,0,0,128-128-128,0-0-0,|||128-128-128,0,0,0,0,0,0
+1,15,14,1,1,0,0,0,0,64,0,-1--1--1,,1|(390,402)|
+10,16,Initial Production Capacity,497,462,47,13,8,2,0,3,-1,0,0,0,128-128-128,0-0-0,|||128-128-128,0,0,0,0,0,0
+1,17,16,1,1,0,0,0,0,64,1,-1--1--1,,1|(506,414)|
+\\\---/// Sketch information - do not modify anything except names
+V300  Do not put anything below this section - it will be ignored
+*View 6 - Rebound Assessment
+$192-192-192,0,Arial|11||0-0-0|0-0-0|0-0-255|-1--1--1|-1--1--1|96,96,75,0
+10,1,Reference Packaging Demand,399,440,88,14,8,3,0,0,0,0,0,0,0,0,0,0,0,0
+10,2,Primary plastic use,863,407,75,14,8,3,0,0,0,0,0,0,0,0,0,0,0,0
+10,3,Secondary plastic use,816,553,80,14,8,3,0,0,0,0,0,0,0,0,0,0,0,0
+10,4,Primary Production Displaced,1270,230,95,14,8,3,0,0,0,0,0,0,0,0,0,0,0,0
+10,5,Expected Primary Use with Perfect Substitution,962,730,125,14,8,3,0,0,0,0,0,0,0,0,0,0,0,0
+10,6,Total Production Increase due to Rebound,1086,448,120,14,8,3,0,0,0,0,0,0,0,0,0,0,0,0
+10,7,Rebound Magnitude,1155,547,70,14,8,3,0,0,0,0,0,0,0,0,0,0,0,0
+10,8,Circular Economy Rebound Indicator,1381,435,105,14,8,3,0,0,0,0,0,0,0,0,0,0,0,0
+10,9,Physical Mass Balance Error,572,419,90,14,8,3,0,0,0,0,0,0,0,0,0,0,0,0
+10,10,Treatment Fraction Error,1631,459,80,14,8,3,0,0,0,0,0,0,0,0,0,0,0,0
+10,11,Alpha Scrap Market Response,1504,1092,65,13,8,2,0,3,-1,0,0,0,128-128-128,0-0-0,|||128-128-128,0,0,0,0,0,0
+10,12,Effective Secondary market change,1234,1085,95,13,8,2,0,3,-1,0,0,0,128-128-128,0-0-0,|||128-128-128,0,0,0,0,0,0
+10,13,Backfire Indicator,1473,717,65,14,8,3,0,0,0,0,0,0,0,0,0,0,0,0
+10,14,Price Rebound Contribution,473,867,90,14,8,3,0,0,0,0,0,0,0,0,0,0,0,0
+10,15,Imperfect Substitution Contribution,673,927,105,14,8,3,0,0,0,0,0,0,0,0,0,0,0,0
+10,16,Output Rebound Contribution,473,977,95,14,8,3,0,0,0,0,0,0,0,0,0,0,0,0
+10,17,Time Rebound Potential,693,1017,80,14,8,3,0,0,0,0,0,0,0,0,0,0,0,0
+10,18,Price Adjusted Packaging Demand,209,899,55,13,8,2,0,3,-1,0,0,0,128-128-128,0-0-0,|||128-128-128,0,0,0,0,0,0
+1,19,18,14,1,0,0,0,0,64,0,-1--1--1,,1|(290,853)|
+1,20,1,14,1,0,0,0,0,64,0,-1--1--1,,1|(382,653)|
+10,21,Imperfect Substitution Addition,912,1017,32,19,8,2,0,3,-1,0,0,0,128-128-128,0-0-0,|||128-128-128,0,0,0,0,0,0
+1,22,21,15,1,0,0,0,0,64,0,-1--1--1,,1|(806,936)|
+10,23,Producer Output Expansion,322,1080,47,13,8,2,0,3,-1,0,0,0,128-128-128,0-0-0,|||128-128-128,0,0,0,0,0,0
+1,24,23,16,1,0,0,0,0,64,0,-1--1--1,,1|(351,1009)|
+10,25,Effective Production Capacity,697,1105,29,19,8,2,0,3,-1,0,0,0,128-128-128,0-0-0,|||128-128-128,0,0,0,0,0,0
+1,26,25,17,1,0,0,0,0,64,0,-1--1--1,,1|(721,1064)|
+10,27,Production Capacity,567,1107,58,8,8,2,0,3,-1,0,0,0,128-128-128,0-0-0,|||128-128-128,0,0,0,0,0,0
+1,28,27,17,1,0,0,0,0,64,0,-1--1--1,,1|(599,1049)|
+10,29,Base Packaging Demand,231,387,46,13,8,2,0,3,-1,0,0,0,128-128-128,0-0-0,|||128-128-128,0,0,0,0,0,0
+1,30,29,1,1,0,0,0,0,64,0,-1--1--1,,1|(306,383)|
+10,31,Baseline Demand Growth Rate,150,465,50,13,8,2,0,3,-1,0,0,0,128-128-128,0-0-0,|||128-128-128,0,0,0,0,0,0
+1,32,31,1,1,0,0,0,0,64,0,-1--1--1,,1|(255,480)|
+10,33,Time,300,527,21,8,8,2,0,3,-1,0,0,0,128-128-128,0-0-0,|||128-128-128,0,0,0,0,0,0
+1,34,33,1,1,0,0,0,0,64,0,-1--1--1,,1|(349,503)|
+10,35,Actual Packaging Production,863,212,32,19,8,2,0,3,-1,0,0,0,128-128-128,0-0-0,|||128-128-128,0,0,0,0,0,0
+10,36,Effective Production Capacity,742,227,29,19,8,2,0,3,-1,0,0,0,128-128-128,0-0-0,|||128-128-128,0,0,0,0,0,0
+1,37,3,2,1,0,0,0,0,64,0,-1--1--1,,1|(855,488)|
+1,38,1,3,1,0,0,0,0,64,0,-1--1--1,,1|(599,511)|
+10,39,Secondary Plastic Stock,617,593,37,13,8,2,0,3,-1,0,0,0,128-128-128,0-0-0,|||128-128-128,0,0,0,0,0,0
+1,40,39,3,1,0,0,0,0,64,0,-1--1--1,,1|(675,569)|
+10,41,Secondary Use Adjustment Time,803,661,47,13,8,2,0,3,-1,0,0,0,128-128-128,0-0-0,|||128-128-128,0,0,0,0,0,0
+1,42,41,3,1,0,0,0,0,64,0,-1--1--1,,1|(824,615)|
+10,43,Technical Limit,682,644,49,13,8,2,0,3,-1,0,0,0,128-128-128,0-0-0,|||128-128-128,0,0,0,0,0,0
+1,44,43,3,1,0,0,0,0,64,0,-1--1--1,,1|(723,607)|
+10,45,Effective Secondary market change,1201,326,56,19,8,2,0,3,-1,0,0,0,128-128-128,0-0-0,|||128-128-128,0,0,0,0,0,0
+1,46,45,4,1,0,0,0,0,64,0,-1--1--1,,1|(1205,280)|
+10,47,Effective beta primary market response,1424,318,48,13,8,2,0,3,-1,0,0,0,128-128-128,0-0-0,|||128-128-128,0,0,0,0,0,0
+1,48,47,4,1,0,0,0,0,64,0,-1--1--1,,1|(1362,268)|
+1,49,1,5,1,0,0,0,0,64,0,-1--1--1,,1|(783,775)|
+1,50,3,5,1,0,0,0,0,64,0,-1--1--1,,1|(928,647)|
+1,51,1,6,1,0,0,0,0,64,0,-1--1--1,,1|(727,496)|
+1,52,5,7,1,0,0,0,0,64,0,-1--1--1,,1|(1066,653)|
+1,53,2,7,1,0,0,0,0,64,0,-1--1--1,,1|(993,489)|
+1,54,3,7,1,0,0,0,0,64,0,-1--1--1,,1|(980,572)|
+1,55,6,8,1,0,0,0,0,64,0,-1--1--1,,1|(1233,453)|
+1,56,2,9,1,0,0,0,0,64,0,-1--1--1,,1|(731,396)|
+1,57,3,9,1,0,0,0,0,64,0,-1--1--1,,1|(703,473)|
+10,58,Discard Fraction,1638,568,49,8,8,2,0,3,-1,0,0,0,128-128-128,0-0-0,|||128-128-128,0,0,0,0,0,0
+1,59,58,10,1,0,0,0,0,64,0,-1--1--1,,1|(1645,521)|
+10,60,Incineration Fraction,1507,568,59,8,8,2,0,3,-1,0,0,0,128-128-128,0-0-0,|||128-128-128,0,0,0,0,0,0
+1,61,60,10,1,0,0,0,0,64,0,-1--1--1,,1|(1539,515)|
+10,62,Recycling Fraction,1764,563,54,8,8,2,0,3,-1,0,0,0,128-128-128,0-0-0,|||128-128-128,0,0,0,0,0,0
+1,63,62,10,1,0,0,0,0,64,0,-1--1--1,,1|(1717,508)|
+10,64,Actual Primary Reduction,1485,822,42,13,8,2,0,3,-1,0,0,0,128-128-128,0-0-0,|||128-128-128,0,0,0,0,0,0
+1,65,64,13,1,0,0,0,0,64,0,-1--1--1,,1|(1499,779)|
+10,66,Actual Packaging Production,881,306,49,13,8,2,0,3,-1,0,0,0,128-128-128,0-0-0,|||128-128-128,0,0,0,0,0,0
+1,67,66,2,0,0,0,0,0,64,0,-1--1--1,,1|(0,0)|
+1,68,66,9,1,0,0,0,0,192,0,-1--1--1,,1|(709,312)|
+1,69,66,6,1,0,0,0,0,192,0,-1--1--1,,1|(1001,332)|
+\\\---/// Sketch information - do not modify anything except names
+V300  Do not put anything below this section - it will be ignored
+*Graph
+$-1--1--1,0,|12||-1--1--1|-1--1--1|-1--1--1|-1--1--1|-1--1--1|96,96,90,0
+12,1,0,931,218,300,200,0,15,0,0,1,0,0,0,0,0,0,0,0,0
+Actual_packaging_production
+12,2,0,1542,216,300,200,0,15,0,0,1,0,0,0,0,0,0,0,0,0
+Secondary_plastic_use
+12,3,0,319,213,300,200,0,15,0,0,1,0,0,0,0,0,0,0,0,0
+Primary_Plastic_Use
+12,4,0,654,650,300,200,0,15,0,0,1,0,0,0,0,0,0,0,0,0
+Rebound_magnitude
+12,5,0,1302,651,300,200,0,15,0,0,1,0,0,0,0,0,0,0,0,0
+Total_production_increase_due_to_rebound
+///---\\\
+:GRAPH Primary_Plastic_Use
+:TITLE Primary Plastic Use
+:SCALE
+:VAR Primary plastic use
+:DATASET *
+:LINE-WIDTH 1
+
+:GRAPH Actual_packaging_production
+:TITLE Actual packaging production
+:SCALE
+:VAR Actual Packaging Production
+:DATASET *
+:LINE-WIDTH 1
+
+:GRAPH Secondary_plastic_use
+:TITLE Secondary plastic use
+:SCALE
+:VAR Secondary plastic use
+:DATASET *
+:LINE-WIDTH 1
+
+:GRAPH Rebound_magnitude
+:TITLE Rebound magnitude
+:SCALE
+:VAR Rebound Magnitude
+:DATASET *
+:LINE-WIDTH 1
+
+:GRAPH Total_production_increase_due_to_rebound
+:TITLE Total production increase due to rebound
+:SCALE
+:VAR Total Production Increase due to Rebound
+:DATASET *
+:LINE-WIDTH 1
+:L<%^E!@
+1:BAU.vdfx
+1:Output rebound.vdfx
+1:Imperfect substitution rebound.vdfx
+1:Price rebound.vdfx
+1:All combined rebound.vdfx
+4:Time
+5:Output Rebound Switch
+9:BAU
+19:90,6
+24:2015
+25:2050
+26:2050
+23:0
+15:0,0,0,0,0,0
+27:0,
+34:0,
+42:0
+72:0
+73:0
+95:0
+96:0
+97:0
+77:0
+78:0
+102:1
+93:0
+94:0
+92:0
+91:0
+90:0
+87:0
+75:
+43:
+103:8,8,8,3,8
+105:0,0,0,0,0,0,0,0,0,0
+104:Vensim Sans|12||0-0-0|0-0-0|-1--1--1|0-0-255|192-192-192|-1--1--1
